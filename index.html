@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Premium Stopwatch</title>
+<style>
+body{margin:0;height:100vh;display:flex;justify-content:center;align-items:center;font-family:Arial;background:linear-gradient(135deg,#4b0082,#0ea5e9);animation:bg 8s infinite alternate}
+@keyframes bg{to{filter:hue-rotate(40deg)}}
+.card{background:rgba(255,255,255,.12);backdrop-filter:blur(12px);padding:30px;border-radius:20px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3);width:340px}
+h1{text-align:center}.time{text-align:center;font-size:42px;margin:20px 0;font-weight:bold}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{padding:10px 18px;border:none;border-radius:10px;cursor:pointer;font-weight:bold}
+ul{max-height:160px;overflow:auto;padding-left:20px}
+</style></head><body>
+<div class="card"><h1>Stopwatch</h1><div class="time" id="t">00:00:00.000</div>
+<div class="btns">
+<button onclick="start()">Start</button>
+<button onclick="pause()">Pause</button>
+<button onclick="lap()">Lap</button>
+<button onclick="resetSW()">Reset</button>
+</div>
+<ul id="laps"></ul></div>
+<script>
+let st=0,el=0,int=null;
+function fmt(ms){let h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),x=ms%1000;
+return String(h).padStart(2,'0')+":"+String(m).padStart(2,'0')+":"+String(s).padStart(2,'0')+"."+String(x).padStart(3,'0')}
+function draw(){el=Date.now()-st;document.getElementById('t').textContent=fmt(el)}
+function start(){if(int)return;st=Date.now()-el;int=setInterval(draw,10)}
+function pause(){clearInterval(int);int=null}
+function resetSW(){pause();el=0;document.getElementById('t').textContent=fmt(0);document.getElementById('laps').innerHTML=''}
+function lap(){if(!el)return;let li=document.createElement('li');li.textContent='Lap '+(laps.children.length+1)+' - '+fmt(el);laps.prepend(li)}
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();int?pause():start()}if(e.key==='r')resetSW();if(e.key==='l')lap();});
+</script></body></html>
