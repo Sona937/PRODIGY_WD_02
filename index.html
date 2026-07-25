@@ -1,30 +1,213 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Premium Stopwatch</title>
-<style>
-body{margin:0;height:100vh;display:flex;justify-content:center;align-items:center;font-family:Arial;background:linear-gradient(135deg,#4b0082,#0ea5e9);animation:bg 8s infinite alternate}
-@keyframes bg{to{filter:hue-rotate(40deg)}}
-.card{background:rgba(255,255,255,.12);backdrop-filter:blur(12px);padding:30px;border-radius:20px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3);width:340px}
-h1{text-align:center}.time{text-align:center;font-size:42px;margin:20px 0;font-weight:bold}
-.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-button{padding:10px 18px;border:none;border-radius:10px;cursor:pointer;font-weight:bold}
-ul{max-height:160px;overflow:auto;padding-left:20px}
-</style></head><body>
-<div class="card"><h1>Stopwatch</h1><div class="time" id="t">00:00:00.000</div>
-<div class="btns">
-<button onclick="start()">Start</button>
-<button onclick="pause()">Pause</button>
-<button onclick="lap()">Lap</button>
-<button onclick="resetSW()">Reset</button>
-</div>
-<ul id="laps"></ul></div>
-<script>
-let st=0,el=0,int=null;
-function fmt(ms){let h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),x=ms%1000;
-return String(h).padStart(2,'0')+":"+String(m).padStart(2,'0')+":"+String(s).padStart(2,'0')+"."+String(x).padStart(3,'0')}
-function draw(){el=Date.now()-st;document.getElementById('t').textContent=fmt(el)}
-function start(){if(int)return;st=Date.now()-el;int=setInterval(draw,10)}
-function pause(){clearInterval(int);int=null}
-function resetSW(){pause();el=0;document.getElementById('t').textContent=fmt(0);document.getElementById('laps').innerHTML=''}
-function lap(){if(!el)return;let li=document.createElement('li');li.textContent='Lap '+(laps.children.length+1)+' - '+fmt(el);laps.prepend(li)}
-document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();int?pause():start()}if(e.key==='r')resetSW();if(e.key==='l')lap();});
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stopwatch Web Application</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #17004d, #351080, #0054b8);
+            color: white;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 40px 25px;
+            text-align: center;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        h1 {
+            font-size: 38px;
+            margin-bottom: 30px;
+        }
+
+        .time {
+            font-size: 60px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            background: #6c4cff;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            background: #8b75ff;
+        }
+
+        .lap-section {
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .lap-section h2 {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        #laps {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        #laps li {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 15px;
+            margin: 8px 0;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        @media (max-width: 500px) {
+            h1 {
+                font-size: 30px;
+            }
+
+            .time {
+                font-size: 42px;
+            }
+
+            button {
+                padding: 10px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Stopwatch</h1>
+
+        <div class="time" id="display">00:00:00.000</div>
+
+        <div class="buttons">
+            <button onclick="startStopwatch()">Start</button>
+            <button onclick="pauseStopwatch()">Pause</button>
+            <button onclick="lapTime()">Lap</button>
+            <button onclick="resetStopwatch()">Reset</button>
+        </div>
+
+        <div class="lap-section">
+            <h2>Lap Times</h2>
+            <ul id="laps"></ul>
+        </div>
+    </div>
+
+    <script>
+        let startTime = 0;
+        let elapsedTime = 0;
+        let timerInterval;
+        let running = false;
+        let lapNumber = 1;
+
+        function formatTime(time) {
+            let milliseconds = time % 1000;
+            let totalSeconds = Math.floor(time / 1000);
+
+            let hours = Math.floor(totalSeconds / 3600);
+            let minutes = Math.floor((totalSeconds % 3600) / 60);
+            let seconds = totalSeconds % 60;
+
+            hours = String(hours).padStart(2, "0");
+            minutes = String(minutes).padStart(2, "0");
+            seconds = String(seconds).padStart(2, "0");
+            milliseconds = String(milliseconds).padStart(3, "0");
+
+            return `${hours}:${minutes}:${seconds}.${milliseconds}`;
+        }
+
+        function updateDisplay() {
+            elapsedTime = Date.now() - startTime;
+            document.getElementById("display").textContent =
+                formatTime(elapsedTime);
+        }
+
+        function startStopwatch() {
+            if (!running) {
+                startTime = Date.now() - elapsedTime;
+
+                timerInterval = setInterval(updateDisplay, 10);
+                running = true;
+            }
+        }
+
+        function pauseStopwatch() {
+            if (running) {
+                clearInterval(timerInterval);
+                elapsedTime = Date.now() - startTime;
+                running = false;
+            }
+        }
+
+        function resetStopwatch() {
+            clearInterval(timerInterval);
+
+            startTime = 0;
+            elapsedTime = 0;
+            running = false;
+            lapNumber = 1;
+
+            document.getElementById("display").textContent =
+                "00:00:00.000";
+
+            document.getElementById("laps").innerHTML = "";
+        }
+
+        function lapTime() {
+            if (running) {
+                const lapList = document.getElementById("laps");
+
+                const lap = document.createElement("li");
+
+                lap.innerHTML = `
+                    <span>Lap ${lapNumber}</span>
+                    <span>${formatTime(elapsedTime)}</span>
+                `;
+
+                lapList.appendChild(lap);
+                lapNumber++;
+            }
+        }
+    </script>
+
+</body>
+</html>
